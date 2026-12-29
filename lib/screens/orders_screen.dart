@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OrderListScreen extends StatefulWidget {
   const OrderListScreen({super.key});
@@ -44,47 +45,30 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
   Color getStatusColor(String status) {
     switch (status) {
-      case 'Completed':
-        return Colors.green;
-      case 'Pending':
-        return Colors.orange;
-      case 'Processing':
-        return Colors.blue;
-      case 'Cancelled':
-        return Colors.red;
-      default:
-        return Colors.grey;
+      case 'Completed': return Colors.green;
+      case 'Pending': return Colors.orange;
+      case 'Processing': return Colors.blue;
+      case 'Cancelled': return Colors.red;
+      default: return Colors.grey;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredOrders = selectedStatus == 'All'
-        ? orders
-        : orders.where((e) => e['status'] == selectedStatus).toList();
-
+    final filteredOrders = selectedStatus == 'All' ? orders : orders.where((e) => e['status'] == selectedStatus).toList();
     return Scaffold(
       backgroundColor: const Color(0xffF5F6FA),
-
       appBar: AppBar(
-        title: const Text(
-          'Order List',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
+        title: Text('Order List',style: TextStyle(fontWeight: FontWeight.bold,fontSize: 20.sp)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
       ),
-
       body: Column(
         children: [
-
           // Search Bar
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16.r),
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search order or customer...',
@@ -92,7 +76,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -104,7 +88,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
             height: 45,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               children: [
                 'All',
                 'Pending',
@@ -115,7 +99,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 final isSelected = selectedStatus == status;
 
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: EdgeInsets.only(right: 8.w),
                   child: ChoiceChip(
                     label: Text(status),
                     selected: isSelected,
@@ -134,68 +118,42 @@ class _OrderListScreenState extends State<OrderListScreen> {
               }).toList(),
             ),
           ),
-
-          const SizedBox(height: 10),
-
+          SizedBox(height: 10.h),
           // Order List
           Expanded(
             child: filteredOrders.isEmpty
                 ? const Center(child: Text('No orders found'))
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16.r),
                     itemCount: filteredOrders.length,
                     itemBuilder: (context, index) {
                       final order = filteredOrders[index];
-                      final statusColor =
-                          getStatusColor(order['status']);
-
+                      final statusColor = getStatusColor(order['status']);
                       return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
+                        margin: EdgeInsets.only(bottom: 12.h),
+                        padding: EdgeInsets.all(16.r),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  order['id'],
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-
+                                Text(order['id'],style: TextStyle(fontWeight: FontWeight.bold,fontSize: 15.sp)),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: 10.w,vertical: 5.h),
                                   decoration: BoxDecoration(
                                     color: statusColor.withOpacity(0.1),
-                                    borderRadius:
-                                        BorderRadius.circular(20),
+                                    borderRadius:BorderRadius.circular(20.r),
                                   ),
-                                  child: Text(
-                                    order['status'],
-                                    style: TextStyle(
-                                      color: statusColor,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                  child: Text(order['status'],style: TextStyle(color: statusColor,fontSize: 11.sp,fontWeight: FontWeight.bold)),
                                 ),
                               ],
                             ),
-
-                            const Divider(height: 25),
-
+                            Divider(height: 25.h),
                             Row(
                               children: [
                                 const CircleAvatar(
@@ -205,65 +163,48 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                     color: Colors.blue,
                                   ),
                                 ),
-
-                                const SizedBox(width: 12),
-
+                                SizedBox(width: 12.w),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        order['customer'],
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        order['date'],
-                                        style: const TextStyle(
-                                          color: Colors.grey,
-                                          fontSize: 12,
-                                        ),
-                                      ),
+                                      Text(order['customer'],style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      SizedBox(height: 4.h),
+                                      Text(order['date'],style: TextStyle(color: Colors.grey,fontSize: 12.sp)),
                                     ],
                                   ),
                                 ),
 
                                 Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Total Amount',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 11.sp,
                                         color: Colors.grey,
                                       ),
                                     ),
-                                    const SizedBox(height: 5),
+                                    SizedBox(height: 5.h),
                                     Text(
                                       order['amount'],
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 15,
+                                        fontSize: 15.sp,
                                       ),
                                     ),
                                   ],
                                 ),
                               ],
                             ),
-
-                            const SizedBox(height: 12),
-
+                            SizedBox(height: 12.h),
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(
                                 onPressed: () {},
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.visibility_outlined,
-                                  size: 18,
+                                  size: 18.r,
                                 ),
                                 label: const Text('View Details'),
                               ),

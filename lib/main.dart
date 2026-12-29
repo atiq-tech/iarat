@@ -1,5 +1,6 @@
 ﻿
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iarat/screens/splash_screen.dart';
 
 void main() {
@@ -11,16 +12,19 @@ class IaratApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'iARAT',
-      theme: ThemeData(
-        primaryColor: const Color(0xFF16833B),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF16833B),
+    return ScreenUtilInit(
+      designSize: const Size(360, 690),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'iARAT',
+        theme: ThemeData(
+          primaryColor: const Color(0xFF16833B),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF16833B),
+          ),
         ),
+        home: const SplashScreen(),
       ),
-      home: const SplashScreen(),
     );
   }
 }

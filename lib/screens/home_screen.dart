@@ -1,8 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iarat/screens/account_screen.dart';
 import 'package:iarat/screens/market_screen.dart';
 import 'package:iarat/screens/orders_screen.dart';
+import 'package:iarat/utils/app_icon.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -84,12 +86,12 @@ void selectTab(int index) {
                         child: Column(
                           children: [
                           Container(
-                            margin: const EdgeInsets.only(top: 30),
-                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            margin: EdgeInsets.only(top: 30.h),
+                            padding: EdgeInsets.symmetric(horizontal: 15.w),
                             child: GridView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: 6,
+                              itemCount: qSItems.length,
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 3,
                                 crossAxisSpacing: 10,
@@ -97,37 +99,48 @@ void selectTab(int index) {
                                 childAspectRatio: 1.3,
                               ),
                               itemBuilder: (context, index) {
-                                final items = [
-                                  {'title': 'Buy', 'icon': Icons.dashboard},
-                                  {'title': 'Sell', 'icon': Icons.inventory_2},
-                                  {'title': 'Market Price', 'icon': Icons.shopping_cart},
-                                  {'title': 'My Account', 'icon': Icons.people},
-                                  {'title': 'Delivery', 'icon': Icons.bar_chart},
-                                  {'title': 'My Stock', 'icon': Icons.settings},
-                                ];
                                 return Card(
                                   elevation: 4,
                                   color: Colors.white,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(10.r),
                                   ),
                                   child: InkWell(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(10.r),
                                     onTap: () {
                                       // Handle card click
                                     },
                                     child: Column(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(items[index]['icon'] as IconData,
-                                          size: 35,
-                                          color: Colors.green.shade900,
+                                        Container(
+                                          height: 40.h,
+                                          width: 40.w,
+                                          padding: EdgeInsets.all(5.r),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10.r),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.teal.withOpacity(0.1),
+                                                  blurRadius: 6,
+                                                  spreadRadius: 0.5,
+                                                  offset: const Offset(0, 3),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(10.r),
+                                              child: Image.asset(
+                                                "${qSItems[index]["image"]}",
+                                                fit: BoxFit.contain,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          items[index]['title'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 12,
+                                        Text(qSItems[index]['name'] as String,
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.black87,
                                           ),
@@ -141,10 +154,10 @@ void selectTab(int index) {
                           ),
                         
                           Container(
-                            margin: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                            margin: EdgeInsets.symmetric(vertical: 15.h, horizontal: 10.w),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(15.r),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black12,
@@ -157,25 +170,22 @@ void selectTab(int index) {
                               children: [
                                 // Header
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 5,
-                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: 12.w,vertical: 5.h),
                                   decoration: BoxDecoration(
                                     color: Colors.green.shade900,
                                     borderRadius: BorderRadius.only(
-                                      topLeft: Radius.circular(10),
-                                      topRight: Radius.circular(10),
+                                      topLeft: Radius.circular(10.r),
+                                      topRight: Radius.circular(10.r),
                                     ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Text(
+                                       Text(
                                         "Today's Market Price",
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 16,
+                                          fontSize: 13.sp,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -184,20 +194,20 @@ void selectTab(int index) {
                                         onTap: () {
                                           // View All Action
                                         },
-                                        child: const Row(
+                                        child: Row(
                                           children: [
                                             Text(
                                               'View All',
                                               style: TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 13,
+                                                fontSize: 13.sp,
                                               ),
                                             ),
-                                            SizedBox(width: 5),
+                                            SizedBox(width: 5.w),
                                             Icon(
                                               Icons.arrow_forward,
                                               color: Colors.white,
-                                              size: 16,
+                                              size: 16.r,
                                             ),
                                           ],
                                         ),
@@ -212,61 +222,46 @@ void selectTab(int index) {
                               ],
                             ),
                           ),
-                        
-                        
+
                           Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 10,
-                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 15.w,vertical: 10.h),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Section Title
                                  Row(
                                   children: [
-                                    Icon(
-                                      Icons.eco,
-                                      color: Colors.green,
-                                      size: 22,
-                                    ),
-                                    SizedBox(width: 8),
+                                    Icon(Icons.eco,color: Colors.green,size: 22.r),
+                                    SizedBox(width: 8.w),
                                     Text(
                                       'Featured Products',
                                       style: TextStyle(
-                                        fontSize: 17,
+                                        fontSize: 14.sp,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.black87,
                                       ),
                                     ),
-                                    SizedBox(width: 20),
-                                    Container(height: 2,width: 120,color: const Color.fromARGB(255, 182, 180, 180))
+                                    SizedBox(width: 20.w),
+                                    Container(height: 1.5.h,width: 120.w,color: const Color.fromARGB(255, 182, 180, 180))
                                   ],
                                 ),
-                        
-                                const SizedBox(height: 15),
-                        
+                                SizedBox(height: 10.h),
                                 // Horizontal Product List
                                 SizedBox(
-                                  height: 125,
+                                  height: 125.h,
                                   child: ListView.builder(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: products.length,
                                     itemBuilder: (context, index) {
-                        
                                       return Card(
                                         elevation: 5,
                                         child: Container(
-                                          width: 95,
-                                          //margin: const EdgeInsets.only(right: 10),
+                                          width: 95.w,
                                           child: InkWell(
                                             onTap: () {
                                               // Product Click Action
                                             },
                                             child: Column(
                                               children: [
-                                        
-                                                // Product Image
                                                 Expanded(
                                                   flex: 6,
                                                   child: ClipRRect(
@@ -278,9 +273,7 @@ void selectTab(int index) {
                                                     ),
                                                   ),
                                                 ),
-                                        
-                                                const SizedBox(height: 7),
-                                        
+                                                SizedBox(height: 7.h),
                                                 // Product Name
                                                 Expanded(
                                                   flex: 2,
@@ -288,8 +281,8 @@ void selectTab(int index) {
                                                     products[index]['name']!,
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      fontSize: 13,
+                                                    style: TextStyle(
+                                                      fontSize: 13.sp,
                                                       fontWeight: FontWeight.w600,
                                                       color: Colors.black87,
                                                     ),
@@ -307,15 +300,15 @@ void selectTab(int index) {
                             ),
                           ),
                           Container(
-                          padding: const EdgeInsets.all(6),
-                          margin: const EdgeInsets.symmetric(horizontal: 10),
+                          padding: EdgeInsets.all(6.r),
+                          margin: EdgeInsets.symmetric(horizontal: 10.w),
                           decoration: BoxDecoration(
                             color: const Color.fromARGB(255, 217, 243, 217),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(12.r),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.06),
-                                blurRadius: 8,
+                                blurRadius: 8.r,
                                 offset: const Offset(0, 3),
                               ),
                             ],
@@ -326,22 +319,22 @@ void selectTab(int index) {
                               Expanded(
                                 flex: 1,
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                      CircleAvatar(
-                                      radius: 25,
+                                      radius: 20.r,
                                       backgroundColor: Color(0xFFE8F0FE),
                                       child: Icon(
                                         Icons.person,
-                                        size: 28,
+                                        size: 28.r,
                                         color: Colors.green.shade900,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    const Text(
+                                    SizedBox(height: 2.h),
+                                    Text(
                                       'My Account',
                                       style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 12.sp,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.black87,
                                       ),
@@ -349,14 +342,8 @@ void selectTab(int index) {
                                   ],
                                 ),
                               ),
-
                               // Divider
-                              Container(
-                                height: 75,
-                                width: 1,
-                                color: Colors.grey.shade600,
-                              ),
-
+                              Container(height: 45.h,width: 1.w,color: Colors.grey.shade600),
                               // Purchase
                               Expanded(
                                 flex: 1,
@@ -365,26 +352,20 @@ void selectTab(int index) {
                                      Text(
                                       'Total Purchase',
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 11, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
+                                      style: TextStyle(fontSize: 10.sp, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
                                     ),
-                                    const SizedBox(height: 8),
-                                    const Text(
+                                    SizedBox(height: 3.h),
+                                    Text(
                                       '৳ 25,000',
                                       style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 12.sp,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-
-                              Container(
-                                height: 75,
-                                width: 1,
-                                color: Colors.grey.shade600,
-                              ),
-
+                              Container(height: 45.h,width: 1.w,color: Colors.grey.shade600),
                               // Sales
                               Expanded(
                                 flex: 1,
@@ -393,45 +374,26 @@ void selectTab(int index) {
                                     Text(
                                       'Total Sales',
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 11, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
+                                      style: TextStyle(fontSize: 10.sp, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
                                     ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      '৳ 18,000',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                                    SizedBox(height: 3.h),
+                                    Text('৳ 18,000',style: TextStyle(fontSize: 12.sp,fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                               ),
-
-                              Container(
-                                height: 75,
-                                width: 1,
-                                color: Colors.grey.shade600,
-                              ),
-
+                              Container(height: 45.h,width: 1.w,color: Colors.grey.shade600),
                               // Outstanding
                               Expanded(
                                 flex: 1,
                                 child: Column(
                                   children: [
                                     Text(
-                                      'Outstanding Balance',
+                                      'O/S Balance',
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 11, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
+                                      style: TextStyle(fontSize: 10.sp, color: Colors.grey.shade700,fontWeight: FontWeight.bold),
                                     ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      '৳ 7,000',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.red,
-                                      ),
-                                    ),
+                                    SizedBox(height: 3.h),
+                                    Text('৳ 7,000',style: TextStyle(fontSize: 12.sp,fontWeight: FontWeight.bold,color: Colors.red)),
                                   ],
                                 ),
                               ),
@@ -448,31 +410,24 @@ void selectTab(int index) {
                 // Overlapping Container
                 Positioned(
                   top: topHeight - 10,
-                  left: 20,
-                  right: 150,
+                  left: 15.w,
+                  right: 170.w,
                   child: Container(
-                    height: 35,
-                    width: 100,
+                    height: 30.h,
+                    width: 100.w,
                     decoration: BoxDecoration(
                       color: Colors.green.shade900,
-                      borderRadius: BorderRadius.circular(100),
-                      boxShadow: const [
+                      borderRadius: BorderRadius.circular(100.r),
+                      boxShadow: [
                         BoxShadow(
                           color: Colors.black26,
-                          blurRadius: 10,
+                          blurRadius: 10.r,
                           offset: Offset(0, 3),
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: Text(
-                        'Quick Services',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                    child: Center(
+                      child: Text('Quick Services',style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold,color: Colors.white)),
                     ),
                   ),
                 ),
@@ -490,14 +445,10 @@ void selectTab(int index) {
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
         elevation: 3,
-        height: 70,
-
+        height: 70.h,
         selectedIndex: selectedTab,
-
         onDestinationSelected: selectTab,
-
         indicatorColor: Colors.green.shade100,
-
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -533,33 +484,15 @@ Widget _marketPriceItem(
   String price,
 ) {
   return Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: 8,
-      vertical: 2,
-    ),
+    padding: EdgeInsets.symmetric(horizontal: 8.w,vertical: 2.h),
     child: Row(
       children: [
-        Text(emoji,style: const TextStyle(fontSize: 25)),
-        const SizedBox(width: 15),
+        Text(emoji,style: TextStyle(fontSize: 25.sp)),
+        SizedBox(width: 15.w),
         Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-          ),
+          child: Text(title,style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600,color: Colors.black87)),
         ),
-
-        Text(
-          price,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
+        Text(price,style: TextStyle(fontSize: 12.sp,fontWeight: FontWeight.bold,color: Colors.black87)),
       ],
     ),
   );

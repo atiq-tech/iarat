@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
@@ -56,12 +57,12 @@ class _MarketScreenState extends State<MarketScreen> {
                   SliverToBoxAdapter(child: _buildSearch()),
                   SliverToBoxAdapter(child: _buildCategoryTabs()),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                    padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 24.h),
                     sliver: visibleCommodities.isEmpty
                         ? const SliverToBoxAdapter(child: _EmptyResults())
                         : SliverList.separated(
                             itemCount: visibleCommodities.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 9),
+                            separatorBuilder: (_, __) => SizedBox(height: 9.h),
                             itemBuilder: (context, index) => _CommodityCard(
                               commodity: visibleCommodities[index],
                               onTap: () => _openCommodity(visibleCommodities[index]),
@@ -78,20 +79,20 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   Widget _buildHeader() => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 16, 0),
+        padding: EdgeInsets.fromLTRB(20.w, 8.h, 16.w, 0.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Text(
+                 Text(
                   'iARAT',
                   style: TextStyle(
                     color: _green,
-                    fontSize: 27,
+                    fontSize: 27.sp,
                     height: 1.15,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: -1.5,
+                    letterSpacing: -1.5.w,
                   ),
                 ),
                 const Spacer(),
@@ -103,36 +104,36 @@ class _MarketScreenState extends State<MarketScreen> {
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('You’re all caught up.')),
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(9),
-                      child: Icon(Icons.notifications_none_rounded, size: 21, color: _ink),
+                    child: Padding(
+                      padding: EdgeInsets.all(9.r),
+                      child: Icon(Icons.notifications_none_rounded, size: 21.r, color: _ink),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 3),
-            const Text(
+            SizedBox(height: 3.h),
+            Text(
               'Market',
-              style: TextStyle(color: _ink, fontSize: 30, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.8),
+              style: TextStyle(color: _ink, fontSize: 30.sp, height: 1.1.h, fontWeight: FontWeight.w800, letterSpacing: -0.8.w),
             ),
-            const SizedBox(height: 6),
-            const Row(
+            SizedBox(height: 6.h),
+            Row(
               children: [
-                Icon(Icons.location_on_outlined, color: _green, size: 16),
-                SizedBox(width: 4),
-                Text('iARAT Warehouse · verified stock', style: TextStyle(color: _muted, fontSize: 13, fontWeight: FontWeight.w500)),
+                Icon(Icons.location_on_outlined, color: _green, size: 16.r),
+                SizedBox(width: 4.w),
+                Text('iARAT Warehouse · verified stock', style: TextStyle(color: _muted, fontSize: 13.sp, fontWeight: FontWeight.w500)),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
           ],
         ),
       );
 
   Widget _buildSearch() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: SizedBox(
-          height: 42,
+          height: 42.h,
           child: TextField(
             controller: _searchController,
             onChanged: (_) => setState(() {}),
@@ -704,74 +705,73 @@ class _CommodityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(17),
-          child: SizedBox(
-            height: 84,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: Image.asset(commodity.image, width: 60, height: 60, fit: BoxFit.cover),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(children: [
-                            TextSpan(text: '${commodity.name}  ', style: const TextStyle(color: Color(0xFF16211D), fontSize: 16, fontWeight: FontWeight.w700)),
-                            TextSpan(text: commodity.bangla, style: const TextStyle(color: Color(0xFF56635C), fontSize: 14, fontWeight: FontWeight.w500)),
-                          ]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 5),
-                        Row(children: [
-                          const Icon(Icons.verified_outlined, color: Color(0xFF278253), size: 14),
-                          const SizedBox(width: 4),
-                          Expanded(child: Text(commodity.quality, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF718078), fontSize: 11.5, fontWeight: FontWeight.w500))),
-                        ]),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  SizedBox(
-                    width: 70,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(commodity.bags, style: const TextStyle(color: Color(0xFF16211D), fontSize: 17, fontWeight: FontWeight.w800, height: 1.1)),
-                        const Text('bags in stock', style: TextStyle(color: Color(0xFF929B96), fontSize: 10, fontWeight: FontWeight.w500)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: Color(0xFFB8C0BC), size: 20),
-                ],
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(17.r),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(17.r),
+      child: SizedBox(
+        height: 84.h,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.asset(commodity.image, width: 60.w, height: 60.h, fit: BoxFit.cover),
               ),
-            ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: '${commodity.name}  ', style: TextStyle(color: Color(0xFF16211D), fontSize: 16.sp, fontWeight: FontWeight.w700)),
+                        TextSpan(text: commodity.bangla, style: TextStyle(color: Color(0xFF56635C), fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 5.h),
+                    Row(children: [
+                      Icon(Icons.verified_outlined, color: Color(0xFF278253), size: 14.r),
+                      SizedBox(width: 4.w),
+                      Expanded(child: Text(commodity.quality, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF718078), fontSize: 11.5, fontWeight: FontWeight.w500))),
+                    ]),
+                  ],
+                ),
+              ),
+              SizedBox(width: 7.w),
+              SizedBox(
+                width: 70.w,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(commodity.bags, style: TextStyle(color: Color(0xFF16211D), fontSize: 17.sp, fontWeight: FontWeight.w800, height: 1.1.h)),
+                    Text('bags in stock', style: TextStyle(color: Color(0xFF929B96), fontSize: 10.sp, fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: Color(0xFFB8C0BC), size: 20.r),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _EmptyResults extends StatelessWidget {
   const _EmptyResults();
-
   @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.only(top: 50),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: 50.h),
         child: Column(children: [
-          Icon(Icons.search_off_rounded, size: 38, color: Color(0xFF9AA49E)),
-          SizedBox(height: 10),
+          Icon(Icons.search_off_rounded, size: 38.r, color: Color(0xFF9AA49E)),
+          SizedBox(height: 10.h),
           Text('No commodities found', style: TextStyle(color: Color(0xFF65716A), fontWeight: FontWeight.w600)),
         ]),
       );

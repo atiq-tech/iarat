@@ -1,6 +1,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iarat/screens/home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -87,30 +88,29 @@ class _SplashScreenState extends State<SplashScreen>
 
           // Loading Indicator
           Positioned(
-            bottom: 55,
+            bottom: 55.h,
             left: 0,
             right: 0,
             child: FadeTransition(
               opacity: _fadeAnimation,
               child: Column(
                 children: [
-
-                  const SizedBox(
-                    width: 30,
-                    height: 30,
+                   SizedBox(
+                    width: 30.w,
+                    height: 30.h,
                     child: CircularProgressIndicator(
-                      strokeWidth: 3,
+                      strokeWidth: 3.w,
                       color: Color(0xFF16833B),
                     ),
                   ),
 
-                  const SizedBox(height: 15),
+                  SizedBox(height: 15.h),
 
-                  const Text(
+                   Text(
                     'Loading...',
                     style: TextStyle(
                       color: Color(0xFF16833B),
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
