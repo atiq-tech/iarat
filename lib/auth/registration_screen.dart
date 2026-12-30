@@ -1,8 +1,12 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:dio/dio.dart';
+import 'package:iarat/api_services/api_service.dart';
 import 'package:iarat/auth/login_screen.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:iarat/models/area_model.dart';
+import 'package:iarat/providers/area_provider.dart';
+import 'package:provider/provider.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -12,36 +16,34 @@ class RegistrationScreen extends StatefulWidget {
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
-  static const _blue = Color(0xFF91D0EC);
-  static const _green = Color(0xFF16743B);
+  static const _inputInk = Color(0xFF26332D);
+  static const _deepGreen = Color(0xFF315B48);
   final _formKey = GlobalKey<FormState>();
-  final _customerId = TextEditingController(text: 'C00001');
   final _customerName = TextEditingController();
-  final _ownerName = TextEditingController();
   final _address = TextEditingController();
   final _mobile = TextEditingController();
-  final _officePhone = TextEditingController();
-  final _previousDue = TextEditingController(text: '0');
-  final _creditLimit = TextEditingController(text: '0');
+  final _areaController = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
 
-  final List<String> _areas = ['Dhaka', 'Chattogram', 'Rajshahi', 'Khulna'];
-  String _selectedArea = 'Dhaka';
-  String _customerType = 'Retail';
-  Uint8List? _selectedImageBytes;
+  String _selectedArea = '';
+  String _selectedAreaId = '';
+  //Uint8List? _selectedImageBytes;
   bool _hidePassword = true;
+  bool _isRegistering = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<AreaProvider>(context, listen: false).getArea();
+  }
 
   @override
   void dispose() {
-    _customerId.dispose();
     _customerName.dispose();
-    _ownerName.dispose();
     _address.dispose();
     _mobile.dispose();
-    _officePhone.dispose();
-    _previousDue.dispose();
-    _creditLimit.dispose();
+    _areaController.dispose();
     _username.dispose();
     _password.dispose();
     super.dispose();
@@ -49,151 +51,84 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF3F6F7),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFFF3F6F7),
-          title: const Text('Registration'),
-          titleTextStyle: const TextStyle(
-            color: Color(0xFF17221D),
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        backgroundColor: const Color(0xFFF3F6F4),
         body: SafeArea(
-          top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 780;
-              return SingleChildScrollView(
-                padding: EdgeInsets.all(wide ? 24 : 14),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1250),
-                    child: Container(
-                      padding: EdgeInsets.all(wide ? 20 : 15),
-                      decoration: BoxDecoration(
-                        color: _blue,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: const Color(0xFF839DA7)),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x18000000),
-                            blurRadius: 3,
-                            offset: Offset(0, 2),
+          child: LayoutBuilder(builder: (context, constraints) {
+            final allAreaData = Provider.of<AreaProvider>(context).areaList;
+            final wide = constraints.maxWidth >= 760;
+            return Container(
+              decoration: const BoxDecoration(color: Color(0xFFF3F6F4)),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(wide ? 24 : 18, 8, wide ? 24 : 18, 26),
+                child: Center(child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Align(alignment: Alignment.centerLeft, child: IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_rounded, color: _deepGreen))),
+                    const SizedBox(height: 2),
+                    const Text('Register', textAlign: TextAlign.center, style: TextStyle(color: Color.fromARGB(255, 3, 102, 49), fontSize: 25, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: EdgeInsets.all(wide ? 24 : 18),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE1E8E3)), boxShadow: const [BoxShadow(color: Color(0x0C20352A), blurRadius: 18, offset: Offset(0, 6))]),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: _leftFields(allAreaData)), const SizedBox(width: 18), Expanded(child: _rightFields())]) else ...[_leftFields(allAreaData), _rightFields()],
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          height: 46,
+                          child: FilledButton(
+                            onPressed: _isRegistering ? null : _save,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color.fromARGB(255, 4, 112, 51),
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: const Color(0xFF8AA996),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            child: _isRegistering
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Text('Create Account', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                           ),
-                        ],
-                      ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Customer Entry Form',
-                              style: TextStyle(
-                                color: Color(0xFF182C36),
-                                fontSize: 16,
-                                fontStyle: FontStyle.italic,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            if (wide)
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: _leftFields()),
-                                  const SizedBox(width: 28),
-                                  Expanded(child: _rightFields()),
-                                  const SizedBox(width: 24),
-                                  SizedBox(width: 140, child: _imagePicker()),
-                                ],
-                              )
-                            else ...[
-                              _leftFields(),
-                              const SizedBox(height: 8),
-                              _rightFields(),
-                              const SizedBox(height: 14),
-                              Center(child: SizedBox(width: 150, child: _imagePicker())),
-                            ],
-                            const SizedBox(height: 14),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Wrap(
-                                spacing: 9,
-                                children: [
-                                  SizedBox(
-                                    width: 94,
-                                    height: 40,
-                                    child: OutlinedButton(
-                                      onPressed: _resetForm,
-                                      style: OutlinedButton.styleFrom(
-                                        backgroundColor: const Color(0xFFBD483D),
-                                        foregroundColor: Colors.white,
-                                        side: BorderSide.none,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                      child: const Text('Reset'),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 94,
-                                    height: 40,
-                                    child: FilledButton(
-                                      onPressed: _save,
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: const Color(0xFF428BC7),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                      child: const Text('Save'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        SizedBox(height: 42, child: OutlinedButton(onPressed: () => Navigator.maybePop(context), style: OutlinedButton.styleFrom(foregroundColor: _deepGreen, backgroundColor: const Color(0xFFF6F8F6), side: const BorderSide(color: Color.fromARGB(255, 3, 114, 31)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))), child: const Text('Cancel', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)))),
+                        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _resetForm, style: TextButton.styleFrom(foregroundColor: const Color.fromARGB(255, 8, 107, 46)), child: const Text('Reset form', style: TextStyle(fontSize: 12)))),
+                      ]),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
+                  ])),
+                )),
+              ),
+            );
+          }),
         ),
       );
 
-  Widget _leftFields() => Column(
+  Widget _leftFields(List<AreaModel> allAreaData) => Column(
         children: [
-          _field('Customer ID:', _customerId, enabled: false),
-          _field('Customer Name:', _customerName, required: true),
-          _field('Owner Name:', _ownerName, required: true),
-          _field('Address:', _address, required: true),
+          _field('Name:', _customerName, required: true, icon: Icons.person_outline_rounded),
+          _field('Address:', _address, required: true, icon: Icons.location_on_outlined),
           _field(
             'Mobile:',
             _mobile,
             required: true,
             keyboardType: TextInputType.phone,
+            icon: Icons.phone_outlined,
           ),
-          _areaField(),
+          _areaField(allAreaData),
         ],
       );
 
   Widget _rightFields() => Column(
         children: [
-          _field('Office Phone:', _officePhone, keyboardType: TextInputType.phone),
-          _field('Previous Due:', _previousDue, keyboardType: TextInputType.number),
-          _field('Credit Limit:', _creditLimit, keyboardType: TextInputType.number),
-          _field('Username:', _username, required: true, hint: 'Login username'),
+          _field('Username:', _username, required: true, hint: 'Enter username', icon: Icons.person_outline_rounded),
           _field(
             'Password:',
             _password,
             required: true,
             hint: 'Login password',
+            icon: Icons.lock_outline_rounded,
             obscureText: _hidePassword,
             suffix: IconButton(
               padding: EdgeInsets.zero,
@@ -202,10 +137,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               icon: Icon(
                 _hidePassword ? Icons.visibility_off : Icons.visibility,
                 size: 18,
+                color: const Color(0xFF64816E),
               ),
             ),
           ),
-          _customerTypeField(),
         ],
       );
 
@@ -218,307 +153,175 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     TextInputType keyboardType = TextInputType.text,
     bool obscureText = false,
     Widget? suffix,
+    IconData icon = Icons.edit_outlined,
   }) => Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 130,
-              height: 32,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Color(0xFF263A45),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+        padding: const EdgeInsets.only(bottom: 13),
+        child: SizedBox(
+                height: 43.h,
+                child: TextFormField(
+                      controller: controller,
+                      enabled: enabled,
+                      keyboardType: keyboardType,
+                      obscureText: obscureText,
+                      style: TextStyle(fontSize: 12.sp, color: _inputInk),
+                      decoration: _fieldDecoration(hint: hint ?? label.replaceAll(':', ''), suffix: suffix, icon: icon),
+                      validator: required
+                          ? (value) => value == null || value.trim().isEmpty
+                              ? '${label.replaceAll(':', '')} is required'
+                              : null
+                          : null,
+                    ),
               ),
-            ),
-            Expanded(
-              child: TextFormField(
-                  controller: controller,
-                  enabled: enabled,
-                  keyboardType: keyboardType,
-                  obscureText: obscureText,
-                  style: const TextStyle(fontSize: 13, height: 1.2),
-                  decoration: _fieldDecoration(hint: hint, suffix: suffix),
-                  validator: required
-                      ? (value) => value == null || value.trim().isEmpty
-                          ? '${label.replaceAll(':', '')} is required'
-                          : null
-                      : null,
-                ),
-            ),
-          ],
-        ),
       );
 
-  Widget _areaField() => Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(
-          children: [
-            const SizedBox(
-              width: 130,
-              height: 32,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Area:',
-                  style: TextStyle(
-                    color: Color(0xFF263A45),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 32,
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedArea,
-                        isExpanded: true,
-                        decoration: _fieldDecoration(),
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-                        items: _areas
-                            .map((area) => DropdownMenuItem(
-                                  value: area,
-                                  child: Text(area, style: const TextStyle(fontSize: 13)),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) setState(() => _selectedArea = value);
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  SizedBox(
-                    height: 32,
-                    width: 36,
-                    child: FilledButton(
-                      onPressed: _addArea,
-                      style: FilledButton.styleFrom(
+  Widget _areaField(List<AreaModel> allAreaData) => Padding(
+        padding: const EdgeInsets.only(bottom: 13),
+        child: SizedBox(
+          height: 43.h,
+          child: TypeAheadFormField<AreaModel>(
+            textFieldConfiguration: TextFieldConfiguration(
+              controller: _areaController,
+              style: TextStyle(fontSize: 12.sp, color: _inputInk),
+              onChanged: (value) {
+                if (value != _selectedArea && _selectedArea.isNotEmpty) {
+                  setState(() {
+                    _selectedArea = '';
+                    _selectedAreaId = '';
+                  });
+                }
+              },
+              decoration: _fieldDecoration(
+                hint: 'Select Area',
+                icon: Icons.location_city_outlined,
+                suffix: _selectedArea.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear area',
                         padding: EdgeInsets.zero,
-                        backgroundColor: const Color(0xFF278FAF),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
+                        constraints: const BoxConstraints.tightFor(width: 34, height: 30),
+                        onPressed: () {
+                          setState(() {
+                            _areaController.clear();
+                            _selectedArea = '';
+                            _selectedAreaId = '';
+                          });
+                        },
+                        icon: const Icon(Icons.close, size: 17, color: Color(0xFF64816E)),
                       ),
-                      child: const Icon(Icons.add, size: 19),
-                    ),
-                  ),
-                ],
               ),
             ),
-          ],
-        ),
-      );
-
-  Widget _customerTypeField() => Padding(
-        padding: const EdgeInsets.only(top: 1, bottom: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(
-              width: 130,
+            suggestionsCallback: (pattern) {
+              final query = pattern.trim().toLowerCase();
+              return allAreaData.where((area) {
+                final areaName = area.districtName?.toString() ?? '';
+                return areaName.toLowerCase().contains(query);
+              }).toList();
+            },
+            itemBuilder: (context, suggestion) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               child: Text(
-                'Customer Type:',
-                style: TextStyle(
-                  color: Color(0xFF263A45),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
+                suggestion.districtName?.toString() ?? '',
+                style: TextStyle(fontSize: 13.sp, color: _inputInk),
               ),
             ),
-            Expanded(
-              child: Wrap(
-                spacing: 1,
-                children: ['Retail', 'Wholesale', 'Farmer'].map((type) {
-                  return InkWell(
-                    onTap: () => setState(() => _customerType = type),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Radio<String>(
-                          value: type,
-                          groupValue: _customerType,
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() => _customerType = value);
-                            }
-                          },
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        Text(type, style: const TextStyle(fontSize: 12)),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ],
+            transitionBuilder: (context, suggestionsBox, controller) => suggestionsBox,
+            onSuggestionSelected: (AreaModel suggestion) {
+              final areaName = suggestion.districtName?.toString() ?? '';
+              setState(() {
+                _selectedArea = areaName;
+                _selectedAreaId = suggestion.districtSlNo.toString();
+                _areaController.text = areaName;
+              });
+            },
+            validator: (value) => _selectedAreaId.isEmpty ? 'Please select an area' : null,
+          ),
         ),
       );
-
-  Widget _imagePicker() => Column(
-        children: [
-          Container(
-            width: 100,
-            height: 100,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE6E8E9),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: _selectedImageBytes == null
-                ? const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.image_not_supported_outlined,
-                          color: Color(0xFF9AA0A3), size: 35),
-                      SizedBox(height: 3),
-                      Text(
-                        'NO IMAGE\nAVAILABLE',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF9AA0A3),
-                          fontSize: 11,
-                          height: 1.05,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  )
-                : Image.memory(_selectedImageBytes!, fit: BoxFit.cover),
-          ),
-          const SizedBox(height: 5),
-          SizedBox(
-            height: 32,
-            child: FilledButton(
-              onPressed: _chooseImage,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                backgroundColor: const Color(0xFF278FAF),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              child: const Text('Select Image', style: TextStyle(fontSize: 12)),
-            ),
-          ),
-        ],
-      );
-
-  InputDecoration _fieldDecoration({String? hint, Widget? suffix}) => InputDecoration(
+  InputDecoration _fieldDecoration({String? hint, Widget? suffix, IconData icon = Icons.edit_outlined}) => InputDecoration(
         hintText: hint,
         filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-        isDense: true,
+        fillColor: const Color(0xFFF7F9F7),
+        hintStyle: TextStyle(color: const Color(0xFF78857D), fontSize: 12.sp),
+        prefixIcon: Icon(icon, color: const Color(0xFF64816E), size: 19),
+        prefixIconConstraints: const BoxConstraints(minWidth: 43),
+        contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 30),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
-          borderSide: const BorderSide(color: Color(0xFFD5DADD)),
+          borderRadius: BorderRadius.circular(10.r),
+          borderSide: const BorderSide(color: Color.fromARGB(255, 207, 207, 207)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
-          borderSide: const BorderSide(color: Color(0xFFD5DADD)),
+          borderRadius: BorderRadius.circular(10.r),
+          borderSide: const BorderSide(color: Color.fromARGB(255, 192, 192, 192)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
-          borderSide: const BorderSide(color: Color(0xFF318FB7)),
+          borderRadius: BorderRadius.circular(10.r),
+          borderSide: const BorderSide(color: Color(0xFF688A74), width: 1.4),
         ),
         disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
-          borderSide: const BorderSide(color: Color(0xFFD5DADD)),
+          borderRadius: BorderRadius.circular(10.r),
+          borderSide: const BorderSide(color: Color(0xFFD6E0D9)),
         ),
       );
-
-  Future<void> _chooseImage() async {
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1400,
-    );
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
-    if (mounted) setState(() => _selectedImageBytes = bytes);
-  }
-
-  Future<void> _addArea() async {
-    final controller = TextEditingController();
-    final area = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add area'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Enter area name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Add'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (area != null && area.isNotEmpty) {
-      setState(() {
-        if (!_areas.contains(area)) _areas.add(area);
-        _selectedArea = area;
-      });
-    }
-  }
-
   void _resetForm() {
     _formKey.currentState?.reset();
     for (final controller in [
       _customerName,
-      _ownerName,
       _address,
       _mobile,
-      _officePhone,
+      _areaController,
       _username,
       _password,
     ]) {
       controller.clear();
     }
-    _customerId.text = 'C00001';
-    _previousDue.text = '0';
-    _creditLimit.text = '0';
     setState(() {
-      _selectedArea = 'Dhaka';
-      _customerType = 'Retail';
-      _selectedImageBytes = null;
+      _selectedArea = '';
+      _selectedAreaId = '';
+      //_selectedImageBytes = null;
       _hidePassword = true;
     });
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Customer registration saved.')),
-    );
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const LogInScreen()),
-    );
+  Future<void> _save() async {
+    if (_isRegistering || !_formKey.currentState!.validate()) return;
+
+    setState(() => _isRegistering = true);
+    try {
+      final parsedAreaId = int.tryParse(_selectedAreaId) ?? _selectedAreaId;
+      final response = await ApiService.registerCustomer(
+        name: _customerName.text.trim(),
+        address: _address.text.trim(),
+        mobile: _mobile.text.trim(),
+        areaId: parsedAreaId,
+        username: _username.text.trim(),
+        password: _password.text,
+      );
+
+      if (!mounted) return;
+      final responseData = response.data;
+      final message = responseData is Map && responseData['message'] != null
+          ? responseData['message'].toString()
+          : 'Customer registration completed.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const LogInScreen()),
+      );
+    } on DioException catch (error) {
+      if (!mounted) return;
+      final responseData = error.response?.data;
+      final message = responseData is Map && responseData['message'] != null
+          ? responseData['message'].toString()
+          : 'Registration failed. Please try again.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Registration failed. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isRegistering = false);
+    }
   }
 }

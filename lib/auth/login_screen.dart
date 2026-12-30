@@ -1,9 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:dio/dio.dart';
+import 'package:iarat/api_services/api_service.dart';
 import 'package:iarat/auth/registration_screen.dart';
+import 'package:iarat/auth/auth_session.dart';
 import 'package:iarat/screens/home_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LogInScreen extends StatefulWidget {
@@ -16,12 +18,120 @@ class LogInScreen extends StatefulWidget {
 class _LogInScreenState extends State<LogInScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  SharedPreferences? sharedPreferences;
-
   bool _isObscure = true;
   bool isLogInBtnClk = false;
   bool isError = false;
+  String errorMessage = 'Invalid username or password.';
   final _formkey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    if (isLogInBtnClk || !(_formkey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      isLogInBtnClk = true;
+      isError = false;
+    });
+
+    try {
+      final response = await ApiService.loginCustomer(
+        username: _usernameController.text.trim(),
+        password: _passwordController.text,
+      );
+      final body = response.data;
+      if (body is! Map || body['success'] != true) {
+        throw FormatException(
+          body is Map ? body['message']?.toString() ?? 'Login failed.' : 'Login failed.',
+        );
+      }
+
+      final token = body['token']?.toString() ?? '';
+      final rawUserData = body['data'];
+      if (token.isEmpty || rawUserData is! Map) {
+        throw const FormatException('The login response was incomplete.');
+      }
+
+      final userData = Map<String, dynamic>.from(rawUserData);
+      await AuthSession.saveLogin(token: token, userData: userData);
+      if (!mounted) return;
+
+      _usernameController.clear();
+      _passwordController.clear();
+      _showLoginSuccess(body['message']?.toString() ?? 'Login successful');
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+        (_) => false,
+      );
+    } on DioException catch (error) {
+      if (!mounted) return;
+      final body = error.response?.data;
+      setState(() {
+        isError = true;
+        errorMessage = body is Map && body['message'] != null
+            ? body['message'].toString()
+            : 'Unable to login. Check your username and password.';
+      });
+    } on FormatException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        isError = true;
+        errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        isError = true;
+        errorMessage = 'Unable to login. Please try again.';
+      });
+    } finally {
+      if (mounted) setState(() => isLogInBtnClk = false);
+    }
+  }
+
+  void _showLoginSuccess(String message) {
+    final overlay = Overlay.of(context);
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).padding.top + 12,
+        left: 18,
+        right: 18,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) => Opacity(
+            opacity: value,
+            child: Transform.translate(offset: Offset(0, -22 * (1 - value)), child: child),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: const Color(0xFF176B3A), borderRadius: BorderRadius.circular(14), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))]),
+              child: Row(children: [
+                const Icon(Icons.check_circle_rounded, color: Colors.white),
+                const SizedBox(width: 10),
+                Expanded(child: Text(message, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      if (entry.mounted) entry.remove();
+    });
+  }
 
   // fetchLogin() async {
   //   try {
@@ -173,20 +283,12 @@ class _LogInScreenState extends State<LogInScreen> {
                         children: [
                           SizedBox(height: 20.h),
                           Container(
-                            height: 110.h,
-                            width: 260.w,
+                            height: 90.h,
+                            width: 160.w,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12.r),
-                              border: Border.all(color: Colors.cyan.shade200, width: 2.w),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.4),
-                                  blurRadius: 12.r,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ],
                               image: const DecorationImage(
-                                image: AssetImage("images/iaratbn.png"),
+                                image: AssetImage("images/logo.png"),
                                 fit: BoxFit.fill,
                               ),
                             ),
@@ -249,9 +351,10 @@ class _LogInScreenState extends State<LogInScreen> {
                                 TextFormField(
                                   controller: _usernameController,
                                   style: TextStyle(fontSize: 15.sp),
+                                  validator: (value) => value == null || value.trim().isEmpty
+                                      ? 'Enter your username'
+                                      : null,
                                   decoration: InputDecoration(
-                                    labelText: "Username",
-                                    labelStyle: TextStyle(color: Colors.grey.shade700),
                                     hintText: "Enter your username",
                                     hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.sp),
                                     prefixIcon: Icon(Icons.person_outline_rounded, color: Colors.teal.shade700),
@@ -279,9 +382,10 @@ class _LogInScreenState extends State<LogInScreen> {
                                   controller: _passwordController,
                                   obscureText: _isObscure,
                                   style: TextStyle(fontSize: 15.sp),
+                                  validator: (value) => value == null || value.isEmpty
+                                      ? 'Enter your password'
+                                      : null,
                                   decoration: InputDecoration(
-                                    labelText: "Password",
-                                    labelStyle: TextStyle(color: Colors.grey.shade700),
                                     hintText: "Enter your password",
                                     hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.sp),
                                     prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.teal.shade700),
@@ -332,7 +436,7 @@ class _LogInScreenState extends State<LogInScreen> {
                                         SizedBox(width: 8.w),
                                         Expanded(
                                           child: Text(
-                                            "Invalid Username or Password",
+                                            errorMessage,
                                             style: TextStyle(
                                               color: Colors.red,
                                               fontSize: 14.sp,
@@ -350,9 +454,7 @@ class _LogInScreenState extends State<LogInScreen> {
                                   width: double.infinity,
                                   height: 40.h,
                                   child: ElevatedButton(
-                                    onPressed: (){
-                                      Navigator.pushReplacement(context,MaterialPageRoute(builder: (context) => const HomeScreen()));
-                                    },
+                                    onPressed: isLogInBtnClk ? null : _login,
                                     // onPressed: isLogInBtnClk
                                     //     ? null
                                     //     : () {

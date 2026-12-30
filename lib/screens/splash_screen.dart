@@ -2,7 +2,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iarat/auth/login_screen.dart';
 import 'package:iarat/screens/home_screen.dart';
+import 'package:iarat/auth/auth_session.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -52,10 +54,13 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!mounted) return;
 
+    final isLoggedIn = await AuthSession.isLoggedIn();
+    if (!mounted) return;
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) =>  HomeScreen(),
+        builder: (context) => isLoggedIn ? const HomeScreen() : const LogInScreen(),
       ),
     );
   }
@@ -80,8 +85,9 @@ class _SplashScreenState extends State<SplashScreen>
             child: ScaleTransition(
               scale: _scaleAnimation,
               child: Image.asset(
-                'images/iaratbn.png',
-                fit: BoxFit.contain,
+                'images/logo.png',
+                width: 350.w,
+                height: 300.h,
               ),
             ),
           ),

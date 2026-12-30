@@ -1,9 +1,14 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iarat/api_services/api_service.dart';
+import 'package:iarat/auth/login_screen.dart';
 import 'package:iarat/screens/account_screen.dart';
 import 'package:iarat/screens/market_screen.dart';
 import 'package:iarat/screens/orders_screen.dart';
+import 'package:iarat/auth/auth_session.dart';
 import 'package:iarat/utils/app_icon.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,6 +19,85 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  Timer? _authCheckTimer;
+  bool _isLoggingOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authCheckTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
+      if (await AuthSession.isLoggedIn() || !mounted) return;
+      _authCheckTimer?.cancel();
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LogInScreen()),
+        (_) => false,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _authCheckTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _confirmLogout() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.logout_rounded, color: Color(0xFF16743B)),
+        title: const Text('Log out?'),
+        content: const Text('Are you sure you want to log out of your account?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('No'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16743B)),
+            child: const Text('Yes, log out'),
+          ),
+        ],
+      ),
+    );
+    if (shouldLogout == true && mounted) await _logout();
+  }
+
+  Future<void> _logout() async {
+    if (_isLoggingOut) return;
+    setState(() => _isLoggingOut = true);
+    var logoutMessage = 'Logged out successfully.';
+    var serverLogoutFailed = false;
+    try {
+      final token = await AuthSession.getToken();
+      if (token != null && token.isNotEmpty) {
+        final response = await ApiService.logoutCustomer(token: token);
+        final body = response.data;
+        if (body is Map) {
+          serverLogoutFailed = body['success'] != true;
+          logoutMessage = body['message']?.toString() ?? logoutMessage;
+        } else {
+          serverLogoutFailed = true;
+        }
+      }
+    } catch (_) {
+      serverLogoutFailed = true;
+    } finally {
+      await AuthSession.clear();
+    }
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LogInScreen()),
+      (_) => false,
+    );
+    messenger.showSnackBar(SnackBar(
+      content: Text(serverLogoutFailed
+          ? 'Signed out on this device. Server logout could not be confirmed.'
+          : logoutMessage),
+    ));
+  }
 
 final List<Map<String, String>> products = [
   {
@@ -428,6 +512,25 @@ void selectTab(int index) {
                     ),
                     child: Center(
                       child: Text('Quick Services',style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold,color: Colors.white)),
+                    ),
+                  ),
+                ),
+                 Positioned(
+                  top: 0.h,
+                  left: 260.w,
+                  right: 1.w,
+                  child: InkWell(
+                    onTap: _isLoggingOut ? null : _confirmLogout,
+                    child: Card(
+                      elevation: 5,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.logout_sharp,size: 13.r,color: Colors.green.shade900),
+                          SizedBox(width: 5.w),
+                          Text("Logout",style: TextStyle(color: Colors.green.shade900,fontWeight: FontWeight.w600))
+                        ],
+                      )
                     ),
                   ),
                 ),
