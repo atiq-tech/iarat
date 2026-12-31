@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iarat/providers/area_provider.dart';
+import 'package:iarat/providers/categories_provider.dart';
+import 'package:iarat/providers/dashboard_products_provider.dart';
 import 'package:iarat/screens/splash_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +20,9 @@ class IaratApp extends StatelessWidget {
       designSize: const Size(360, 690),
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider<AreaProvider>(create: (_) => AreaProvider()),
+          ChangeNotifierProvider<DashboardProductsProvider>(create: (_) => DashboardProductsProvider()),
+          ChangeNotifierProvider<CategoriesProvider>(create: (_) => CategoriesProvider()),
+          ChangeNotifierProvider<AreaProvider>(create: (_) => AreaProvider()),          
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

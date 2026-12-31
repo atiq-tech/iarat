@@ -1,7 +1,7 @@
 
 //String baseUrl = "https://soft.dailypasar.com/";//sub
 String baseUrl = "https://api.iarat.bd/api/v1/";///main
-String imgUrl = "https://app.alphabet-trade.my/";///main
+String imgUrl = "https://api.iarat.bd/";///main
 
 String invoiceLogo = "${imgUrl}uploads/company_profile_thum/";
 String customerLogin = "${baseUrl}customer_login";
@@ -12,9 +12,9 @@ String companyProfile = "${baseUrl}getCompanyProfile";
 String addCustomer = "${baseUrl}addCustomer";
 String customers = "${baseUrl}getCustomers";
 String products = "${baseUrl}getAllProducts";
-String productStock = "${baseUrl}getProductStock";
+String dashboardProducts = "${baseUrl}get_dashboard_products";
 String currentStock = "${baseUrl}getCurrentStock";
-String categories = "${baseUrl}getCategories";
+String categories = "${baseUrl}get_categories";
 String employees = "${baseUrl}getEmployees";
 
 String visits = "${baseUrl}getVisits";

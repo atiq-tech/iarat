@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iarat/api_services/api_service.dart';
 import 'package:iarat/auth/login_screen.dart';
+import 'package:iarat/models/dashboard_products_model.dart';
+import 'package:iarat/providers/dashboard_products_provider.dart';
 import 'package:iarat/screens/account_screen.dart';
 import 'package:iarat/screens/market_screen.dart';
 import 'package:iarat/screens/orders_screen.dart';
 import 'package:iarat/auth/auth_session.dart';
 import 'package:iarat/utils/app_icon.dart';
+import 'package:iarat/utils/base_url.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,6 +37,11 @@ class _HomeScreenState extends State<HomeScreen> {
         (_) => false,
       );
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<DashboardProductsProvider>().getDashboardProducts(null,"4","5");
+    });
+
   }
 
   @override
@@ -99,33 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ));
   }
 
-final List<Map<String, String>> products = [
-  {
-    'name': 'Rice',
-    'image': 'images/rice.jpg',
-  },
-  {
-    'name': 'Maize',
-    'image': 'images/maize.jpg',
-  },
-  {
-    'name': 'Wheat',
-    'image': 'images/wheat.jpg',
-  },
-  {
-    'name': 'Lentils',
-    'image': 'images/lentils.jpg',
-  },
-  {
-    'name': 'Potato',
-    'image': 'images/potato.jpg',
-  },
-  {
-    'name': 'Onion',
-    'image': 'images/onion.jpg',
-  },
-  
-];
 int selectedTab = 0;
 
 void selectTab(int index) {
@@ -134,8 +116,110 @@ void selectTab(int index) {
   });
 }
 
+  void _showAllMarketPrices() {
+    context.read<DashboardProductsProvider>().getAllMarketPrices();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Consumer<DashboardProductsProvider>(
+        builder: (context, provider, _) {
+          final products = provider.allMarketPrices;
+          final isLoading = provider.isLoadingAllMarketPrices;
+          return Dialog(
+        insetPadding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 28.h),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22.r)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.76),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(18.w, 17.h, 12.w, 16.h),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.green.shade900, const Color(0xFF16834A)],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40.r,
+                      height: 40.r,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(Icons.show_chart_rounded, color: Colors.white, size: 23.r),
+                    ),
+                    SizedBox(width: 11.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('All Market Prices', style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w800)),
+                          SizedBox(height: 2.h),
+                          Text('${products.length} products', style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      tooltip: 'Close',
+                    ),
+                  ],
+                ),
+              ),
+              if (isLoading)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 42.h),
+                  child: const CircularProgressIndicator(color: Color(0xFF16743B)),
+                )
+              else if (products.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 38.h),
+                  child: Column(
+                    children: [
+                      Icon(Icons.inventory_2_outlined, size: 38.r, color: Colors.black38),
+                      SizedBox(height: 10.h),
+                      Text('No market prices available', style: TextStyle(fontSize: 13.sp, color: Colors.black54)),
+                    ],
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 14.h),
+                    itemCount: products.length,
+                    separatorBuilder: (_, __) => SizedBox(height: 9.h),
+                    itemBuilder: (_, index) => _MarketPriceDialogItem(product: products[index]),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final dashboardProducts = context.watch<DashboardProductsProvider>().dashboardProductslist;
+    final allMarketPrices = dashboardProducts
+        .expand((dashboard) => dashboard.marketPrices)
+        .toList();
+    final marketPrices = allMarketPrices
+        .take(4)
+        .toList();
+    final featuredProducts = dashboardProducts
+        .expand((dashboard) => dashboard.featuredProducts)
+        .take(5)
+        .toList();
+
     return Scaffold(
       body: IndexedStack(
         index: selectedTab,
@@ -143,7 +227,7 @@ void selectTab(int index) {
           SafeArea(
             child: LayoutBuilder(
           builder: (context, constraints) {
-            final topHeight = constraints.maxHeight * 2 / 12;
+            //final topHeight = constraints.maxHeight * 2 / 12;
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -151,7 +235,7 @@ void selectTab(int index) {
                   children: [
                     // Top Background Image
                     Expanded(
-                      flex: 2,
+                      flex: 3,
                       child: Container(
                         width: double.infinity,
                         decoration: const BoxDecoration(
@@ -165,7 +249,7 @@ void selectTab(int index) {
 
                     // Bottom Content
                     Expanded(
-                      flex: 10,
+                      flex: 12,
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
@@ -224,7 +308,7 @@ void selectTab(int index) {
                                         ),
                                         Text(qSItems[index]['name'] as String,
                                           style: TextStyle(
-                                            fontSize: 12.sp,
+                                            fontSize: 11.sp,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.black87,
                                           ),
@@ -275,9 +359,7 @@ void selectTab(int index) {
                                       ),
                         
                                       InkWell(
-                                        onTap: () {
-                                          // View All Action
-                                        },
+                                        onTap: _showAllMarketPrices,
                                         child: Row(
                                           children: [
                                             Text(
@@ -300,9 +382,16 @@ void selectTab(int index) {
                                   ),
                                 ),
                                 // Market Price Items
-                                _marketPriceItem('🌾','Paddy','BDT 32/kg'),
-                                _marketPriceItem('🌽','Maize','BDT 36/kg'),
-                                _marketPriceItem('🌾','Wheat','BDT 40/kg'),
+                                if (marketPrices.isEmpty)
+                                  Padding(
+                                    padding: EdgeInsets.all(14.r),
+                                    child: Text(
+                                      'Market prices are not available.',
+                                      style: TextStyle(fontSize: 12.sp, color: Colors.black54),
+                                    ),
+                                  )
+                                else
+                                  ...marketPrices.map(_marketPriceItem),
                               ],
                             ),
                           ),
@@ -331,10 +420,17 @@ void selectTab(int index) {
                                 SizedBox(height: 10.h),
                                 // Horizontal Product List
                                 SizedBox(
-                                  height: 125.h,
-                                  child: ListView.builder(
+                                  height: 105.h,
+                                  child: featuredProducts.isEmpty
+                                      ? Center(
+                                          child: Text(
+                                            'Featured products are not available.',
+                                            style: TextStyle(fontSize: 12.sp, color: Colors.black54),
+                                          ),
+                                        )
+                                      : ListView.builder(
                                     scrollDirection: Axis.horizontal,
-                                    itemCount: products.length,
+                                    itemCount: featuredProducts.length,
                                     itemBuilder: (context, index) {
                                       return Card(
                                         elevation: 5,
@@ -347,28 +443,34 @@ void selectTab(int index) {
                                             child: Column(
                                               children: [
                                                 Expanded(
-                                                  flex: 6,
+                                                  flex: 3,
                                                   child: ClipRRect(
                                                     borderRadius: BorderRadius.only(topLeft: Radius.circular(10),topRight: Radius.circular(10)),
-                                                    child: Image.asset(
-                                                      products[index]['image']!,
+                                                    child: Image.network(
+                                                      "$imgUrl${featuredProducts[index].imageUrl}",
                                                       width: double.infinity,
                                                       fit: BoxFit.cover,
+                                                      errorBuilder: (_, __, ___) => const ColoredBox(
+                                                        color: Color(0xFFE9EBEF),
+                                                        child: Center(child: Icon(Icons.image_not_supported_outlined)),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                                SizedBox(height: 7.h),
+                                                SizedBox(height: 3.h),
                                                 // Product Name
                                                 Expanded(
-                                                  flex: 2,
-                                                  child: Text(
-                                                    products[index]['name']!,
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 13.sp,
-                                                      fontWeight: FontWeight.w600,
-                                                      color: Colors.black87,
+                                                  flex: 1,
+                                                  child: Center(
+                                                    child: Text(
+                                                      featuredProducts[index].productName?.toString() ?? '',
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 10.sp,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Colors.black87,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
@@ -493,7 +595,7 @@ void selectTab(int index) {
 
                 // Overlapping Container
                 Positioned(
-                  top: topHeight - 10,
+                  top: 105.h,
                   left: 15.w,
                   right: 170.w,
                   child: Container(
@@ -581,22 +683,108 @@ void selectTab(int index) {
 }
 
 // Market Price Item Widget
-Widget _marketPriceItem(
-  String emoji,
-  String title,
-  String price,
-) {
+Widget _marketPriceItem(FeaturedProduct product) {
+  final title = product.productName?.toString() ?? '';
+  final currency = product.currency?.toString() ?? '';
+  final price = product.productSellingPrice?.toString() ?? '-';
+  final unit = product.unitName?.toString() ?? '';
+  final priceLabel = [
+    currency,
+    unit.isEmpty ? price : '$price/$unit',
+  ].where((part) => part.isNotEmpty).join(' ');
+
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: 8.w,vertical: 2.h),
     child: Row(
       children: [
-        Text(emoji,style: TextStyle(fontSize: 25.sp)),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6.r),
+          child: Image.network(
+            "$imgUrl${product.imageUrl}",
+            width: 32.r,
+            height: 32.r,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              width: 32.r,
+              height: 32.r,
+              color: Colors.green.shade50,
+              child: Icon(Icons.eco_outlined, size: 18.r, color: Colors.green.shade800),
+            ),
+          ),
+        ),
         SizedBox(width: 15.w),
         Expanded(
-          child: Text(title,style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600,color: Colors.black87)),
+          child: Text(title,style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600,color: Colors.black87)),
         ),
-        Text(price,style: TextStyle(fontSize: 12.sp,fontWeight: FontWeight.bold,color: Colors.black87)),
+        Text(priceLabel,style: TextStyle(fontSize: 11.sp,fontWeight: FontWeight.bold,color: Colors.black87)),
       ],
     ),
   );
+}
+
+class _MarketPriceDialogItem extends StatelessWidget {
+  const _MarketPriceDialogItem({required this.product});
+
+  final FeaturedProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = product.productName?.toString() ?? '';
+    final category = product.productCategoryName?.toString() ?? '';
+    final currency = product.currency?.toString() ?? '';
+    final price = product.productSellingPrice?.toString() ?? '-';
+    final unit = product.unitName?.toString() ?? '';
+
+    return Container(
+      padding: EdgeInsets.all(10.r),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9F7),
+        borderRadius: BorderRadius.circular(15.r),
+        border: Border.all(color: const Color(0xFFE8EEE9)),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(11.r),
+            child: Image.network(
+              '$imgUrl${product.imageUrl}',
+              width: 48.r,
+              height: 48.r,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                width: 48.r,
+                height: 48.r,
+                color: const Color(0xFFE5F1E8),
+                child: Icon(Icons.eco_outlined, color: Colors.green.shade800),
+              ),
+            ),
+          ),
+          SizedBox(width: 11.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: const Color(0xFF17221D))),
+                if (category.isNotEmpty) ...[
+                  SizedBox(height: 3.h),
+                  Text(category, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.sp, color: const Color(0xFF78827D))),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('$currency $price'.trim(), style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800, color: const Color(0xFF16743B))),
+              if (unit.isNotEmpty) ...[
+                SizedBox(height: 3.h),
+                Text('per $unit', style: TextStyle(fontSize: 10.sp, color: const Color(0xFF78827D))),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

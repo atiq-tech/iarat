@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:iarat/auth/auth_session.dart';
 import 'package:iarat/models/area_model.dart';
+import 'package:iarat/models/categories_model.dart';
+import 'package:iarat/models/dashboard_products_model.dart';
 import 'package:iarat/utils/base_url.dart';
 
 
@@ -65,28 +68,78 @@ class ApiService{
     return null;
   }
 
-//   //==================get_user_routes List=======================
-//   static fetchRoutes(String? districtId) async {
-//     SharedPreferences? sharedPreferences;
-//     sharedPreferences = await SharedPreferences.getInstance();
-//     String link = "${baseUrl}get_user_routes";
-//     try {
-//       Response response = await Dio().post(link,
-//        data: {
-//              "districtId": districtId,
-//           },
-//           options: Options(headers: {
-//             "Content-Type": "application/json",
-//             'Cookie': 'ci_session=${sharedPreferences.getString("sessionId")}',
-//           }));
-//       var item = response.data;
-//       print("get_routes=======$item");
-//       return List.from(item).map((e) => RoutesModel.fromMap(e)).toList();
-//     } catch (e) {
-//       print(e);
-//     }
-//     return null;
-//   }
+  //==================get_categories=======================
+  static Future<List<CategoriesModel>> fetchCategories() async {
+    final token = await AuthSession.getToken();
+    if (token == null || token.isEmpty) return [];
+
+    try {
+      final Response<dynamic> response = await Dio().post(categories,
+          options: Options(headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer $token",
+          }));
+      final item = response.data;
+      if (item is List) {
+        return item
+            .whereType<Map>()
+            .map((e) => CategoriesModel.fromMap(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+      if (item is Map && item['categories'] is List) {
+        return [CategoriesModel.fromMap(Map<String, dynamic>.from(item))];
+      }
+    } catch (e) {
+      print(e);
+    }
+    return [];
+  }
+
+  
+    //==================get_categories=======================
+  static Future<List<DashboardProductsModel>> fetchDashboardProducts(String? categoryId,marketLimit,featuredLimit) async {
+    final token = await AuthSession.getToken();
+    if (token == null || token.isEmpty) return [];
+
+    try {
+      final Response<dynamic> response = await Dio().post(dashboardProducts,
+         data: {
+          "categoryId": categoryId,
+          "marketLimit": marketLimit,
+          "featuredLimit": featuredLimit
+         },
+          options: Options(headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer $token",
+          }));
+      final item = response.data;
+      if (item is List) {
+        return item
+            .whereType<Map>()
+            .map((e) => DashboardProductsModel.fromMap(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+      if (item is Map) {
+        final data = item['data'];
+        if (data is List) {
+          return data
+              .whereType<Map>()
+              .map((e) => DashboardProductsModel.fromMap(Map<String, dynamic>.from(e)))
+              .toList();
+        }
+        if (data is Map &&
+            (data.containsKey('market_prices') || data.containsKey('featured_products'))) {
+          return [DashboardProductsModel.fromMap(Map<String, dynamic>.from(data))];
+        }
+        if (item.containsKey('market_prices') || item.containsKey('featured_products')) {
+          return [DashboardProductsModel.fromMap(Map<String, dynamic>.from(item))];
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return [];
+  }
 
 //   //==================get_user_districts List=======================
 //   static fetchAllArea() async {

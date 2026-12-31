@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iarat/models/dashboard_products_model.dart';
+import 'package:iarat/providers/categories_provider.dart';
+import 'package:iarat/providers/dashboard_products_provider.dart';
+import 'package:iarat/utils/base_url.dart';
+import 'package:provider/provider.dart';
 
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
@@ -12,19 +17,18 @@ class _MarketScreenState extends State<MarketScreen> {
   static const _green = Color(0xFF16743B);
   static const _ink = Color(0xFF17221D);
   static const _muted = Color(0xFF78827D);
-  static const _categories = ['All', 'Grain', 'Pulses', 'Fibre'];
-
   final _searchController = TextEditingController();
-  int _selectedCategory = 0;
+  String _selectedCategoryId = 'all';
 
-  static const _commodities = <_Commodity>[
-    _Commodity('Paddy', 'ধান', '2,860', 'Grade A · Moisture 13.2%', 'images/rice.jpg', 'Grain'),
-    _Commodity('Maize', 'ভুট্টা', '1,240', 'Grade A · Moisture 12.8%', 'images/maize.jpg', 'Grain'),
-    _Commodity('Wheat', 'গম', '980', 'Grade A · Moisture 12.1%', 'images/wheat.jpg', 'Grain'),
-    _Commodity('Lentil', 'মসুর ডাল', '640', 'Grade A · Sorted', 'images/lentils.jpg', 'Pulses'),
-    _Commodity('Mustard', 'সরিষা', '520', 'Grade A · Cleaned', 'images/rice.jpg', 'Grain'),
-    _Commodity('Jute', 'পাট', '1,450', 'Grade A · Dry fibre', 'images/wheat.jpg', 'Fibre'),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<CategoriesProvider>().getCategories();
+      context.read<DashboardProductsProvider>().getAllMarketPrices();
+    });
+  }
 
   @override
   void dispose() {
@@ -34,13 +38,28 @@ class _MarketScreenState extends State<MarketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final categoryItems = context.watch<CategoriesProvider>().categoryItems;
+    final categories = [
+      const _MarketCategory(id: 'all', name: 'All'),
+      ...categoryItems.map((category) => _MarketCategory(
+            id: category.productCategorySlNo?.toString() ?? '',
+            name: category.productCategoryName?.toString() ?? '',
+          )),
+    ].where((category) => category.id == 'all' || category.name.trim().isNotEmpty).toList();
+    if (!categories.any((category) => category.id == _selectedCategoryId)) {
+      _selectedCategoryId = 'all';
+    }
+
+    final dashboardProvider = context.watch<DashboardProductsProvider>();
+    final products = dashboardProvider
+        .allMarketPrices
+        .map(_Commodity.new)
+        .toList();
     final query = _searchController.text.trim().toLowerCase();
-    final visibleCommodities = _commodities.where((item) {
-      final matchesCategory = _selectedCategory == 0 ||
-          item.category == _categories[_selectedCategory];
-      final matchesSearch = query.isEmpty ||
-          item.name.toLowerCase().contains(query) ||
-          item.bangla.contains(query);
+    final visibleCommodities = products.where((item) {
+      final matchesCategory = _selectedCategoryId == 'all' ||
+          item.categoryId == _selectedCategoryId;
+      final matchesSearch = query.isEmpty || item.name.toLowerCase().contains(query);
       return matchesCategory && matchesSearch;
     }).toList();
 
@@ -55,11 +74,20 @@ class _MarketScreenState extends State<MarketScreen> {
                 slivers: [
                   SliverToBoxAdapter(child: _buildHeader()),
                   SliverToBoxAdapter(child: _buildSearch()),
-                  SliverToBoxAdapter(child: _buildCategoryTabs()),
+                  SliverToBoxAdapter(child: _buildCategoryTabs(categories)),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 24.h),
                     sliver: visibleCommodities.isEmpty
-                        ? const SliverToBoxAdapter(child: _EmptyResults())
+                        ? SliverToBoxAdapter(
+                            child: dashboardProvider.isLoadingAllMarketPrices
+                                ? Padding(
+                                    padding: EdgeInsets.only(top: 50.h),
+                                    child: const Center(
+                                      child: CircularProgressIndicator(color: _green),
+                                    ),
+                                  )
+                                : const _EmptyResults(),
+                          )
                         : SliverList.separated(
                             itemCount: visibleCommodities.length,
                             separatorBuilder: (_, __) => SizedBox(height: 9.h),
@@ -153,17 +181,18 @@ class _MarketScreenState extends State<MarketScreen> {
         ),
       );
 
-  Widget _buildCategoryTabs() => Container(
+  Widget _buildCategoryTabs(List<_MarketCategory> categories) => Container(
         height: 42,
         margin: const EdgeInsets.fromLTRB(16, 11, 16, 0),
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: const Color(0xFFE9EBEF), borderRadius: BorderRadius.circular(12)),
         child: Row(
-          children: List.generate(_categories.length, (index) {
-            final selected = index == _selectedCategory;
+          children: List.generate(categories.length, (index) {
+            final category = categories[index];
+            final selected = category.id == _selectedCategoryId;
             return Expanded(
               child: GestureDetector(
-                onTap: () => setState(() => _selectedCategory = index),
+                onTap: () => setState(() => _selectedCategoryId = category.id),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   alignment: Alignment.center,
@@ -172,7 +201,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     borderRadius: BorderRadius.circular(9),
                     boxShadow: selected ? const [BoxShadow(color: Color(0x18000000), blurRadius: 3, offset: Offset(0, 1))] : null,
                   ),
-                  child: Text(_categories[index], style: TextStyle(color: _ink, fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                  child: Text(category.name, style: TextStyle(color: _ink, fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
                 ),
               ),
             );
@@ -190,14 +219,25 @@ class _MarketScreenState extends State<MarketScreen> {
 }
 
 class _Commodity {
-  final String name;
-  final String bangla;
-  final String bags;
-  final String quality;
-  final String image;
-  final String category;
+  const _Commodity(this.product);
+  final FeaturedProduct product;
+  String get name => product.productName?.toString() ?? '';
+  String get bags => product.currentStock?.toString() ?? '0';
+  String get price => product.productSellingPrice?.toString() ?? '—';
+  String get currency => product.currency?.toString() ?? '';
+  String get quality => [product.brandName, product.unitName]
+      .where((value) => value != null && value.toString().trim().isNotEmpty)
+      .map((value) => value.toString())
+      .join(' · ');
+  String get image => product.imageUrl?.toString() ?? '';
+  String get categoryId => product.productCategoryId?.toString() ?? '';
+  String get category => product.productCategoryName?.toString() ?? '';
+}
 
-  const _Commodity(this.name, this.bangla, this.bags, this.quality, this.image, this.category);
+class _MarketCategory {
+  const _MarketCategory({required this.id, required this.name});
+  final String id;
+  final String name;
 }
 
 class CommodityDetailScreen extends StatefulWidget {
@@ -236,7 +276,14 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.31,
                 width: double.infinity,
-                child: Image.asset(item.image, fit: BoxFit.cover),
+                child: Image.network(
+                  "$imgUrl${item.image}",
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const ColoredBox(
+                    color: Color(0xFFE9EBEF),
+                    child: Center(child: Icon(Icons.image_not_supported_outlined)),
+                  ),
+                ),
               ),
               Expanded(
                 child: Container(
@@ -252,7 +299,12 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
                     children: [
                       Text(item.name, style: const TextStyle(color: _ink, fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
                       const SizedBox(height: 4),
-                      Text('${item.bangla} · ${item.quality.replaceFirst('Grade A · ', '')} · iARAT verified', style: const TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w600)),
+                      Text(
+                        [item.category, item.quality, 'iARAT verified']
+                            .where((value) => value.isNotEmpty)
+                            .join(' · '),
+                        style: const TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 16),
                       Row(children: [
                         Expanded(child: _DetailFact(icon: Icons.water_drop_outlined, label: 'Moisture', value: _moisture)),
@@ -711,14 +763,23 @@ class _CommodityCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(17.r),
       child: SizedBox(
-        height: 84.h,
+        height: 60.h,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(13),
-                child: Image.asset(commodity.image, width: 60.w, height: 60.h, fit: BoxFit.cover),
+                borderRadius: BorderRadius.circular(11.r),
+                child: Image.network(
+                  "$imgUrl${commodity.image}",
+                  width: 60.w,
+                  height: 55.h,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const ColoredBox(
+                    color: Color(0xFFE9EBEF),
+                    child: Center(child: Icon(Icons.image_not_supported_outlined, size: 20)),
+                  ),
+                ),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -728,8 +789,8 @@ class _CommodityCard extends StatelessWidget {
                   children: [
                     Text.rich(
                       TextSpan(children: [
-                        TextSpan(text: '${commodity.name}  ', style: TextStyle(color: Color(0xFF16211D), fontSize: 16.sp, fontWeight: FontWeight.w700)),
-                        TextSpan(text: commodity.bangla, style: TextStyle(color: Color(0xFF56635C), fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                        TextSpan(text: '${commodity.name}  ', style: TextStyle(color: Color(0xFF16211D), fontSize: 12.sp, fontWeight: FontWeight.w700)),
+                        TextSpan(text: commodity.category, style: TextStyle(color: Color(0xFF56635C), fontSize: 12.sp, fontWeight: FontWeight.w500)),
                       ]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -750,8 +811,13 @@ class _CommodityCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(commodity.bags, style: TextStyle(color: Color(0xFF16211D), fontSize: 17.sp, fontWeight: FontWeight.w800, height: 1.1.h)),
-                    Text('bags in stock', style: TextStyle(color: Color(0xFF929B96), fontSize: 10.sp, fontWeight: FontWeight.w500)),
+                    Text(
+                      '${commodity.currency} ${commodity.price}'.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFF16211D), fontSize: 12.sp, fontWeight: FontWeight.w800, height: 1.1.h),
+                    ),
+                    Text('${commodity.bags} in stock', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFF929B96), fontSize: 10.sp, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
