@@ -13,8 +13,7 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
 
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
@@ -23,17 +22,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
     );
-
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeIn,
     );
-
     _scaleAnimation = Tween<double>(
       begin: 0.90,
       end: 1.0,
@@ -43,25 +39,17 @@ class _SplashScreenState extends State<SplashScreen>
         curve: Curves.easeOutCubic,
       ),
     );
-
     _controller.forward();
-
     _navigateToHome();
   }
 
   Future<void> _navigateToHome() async {
     await Future.delayed(const Duration(seconds: 3));
-
     if (!mounted) return;
-
     final isLoggedIn = await AuthSession.isLoggedIn();
     if (!mounted) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => isLoggedIn ? const HomeScreen() : const LogInScreen(),
-      ),
+    Navigator.pushReplacement(context,
+      MaterialPageRoute(builder: (context) => isLoggedIn ? const HomeScreen() : const LogInScreen()),
     );
   }
 
@@ -78,25 +66,20 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-
           // Background Image
           FadeTransition(
             opacity: _fadeAnimation,
             child: ScaleTransition(
               scale: _scaleAnimation,
-              child: Image.asset(
-                'images/logo.png',
-                width: 350.w,
-                height: 300.h,
-              ),
+              child: Image.asset('images/logo.png',width: 350.w,height: 300.h),
             ),
           ),
 
           // Loading Indicator
           Positioned(
             bottom: 55.h,
-            left: 0,
-            right: 0,
+            left: 0.w,
+            right: 0.w,
             child: FadeTransition(
               opacity: _fadeAnimation,
               child: Column(
@@ -104,22 +87,10 @@ class _SplashScreenState extends State<SplashScreen>
                    SizedBox(
                     width: 30.w,
                     height: 30.h,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3.w,
-                      color: Color(0xFF16833B),
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 3.w,color: Color(0xFF16833B)),
                   ),
-
                   SizedBox(height: 15.h),
-
-                   Text(
-                    'Loading...',
-                    style: TextStyle(
-                      color: Color(0xFF16833B),
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text('Loading...',style: TextStyle(color: Color(0xFF16833B),fontSize: 14.sp,fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

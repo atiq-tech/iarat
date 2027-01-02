@@ -7,6 +7,11 @@ import 'package:iarat/api_services/api_service.dart';
 import 'package:iarat/auth/login_screen.dart';
 import 'package:iarat/models/dashboard_products_model.dart';
 import 'package:iarat/providers/dashboard_products_provider.dart';
+import 'package:iarat/quick_services/buy_screen.dart';
+import 'package:iarat/quick_services/delivery_screen.dart';
+import 'package:iarat/quick_services/my_account_screen.dart';
+import 'package:iarat/quick_services/my_stock_screen.dart';
+import 'package:iarat/quick_services/sell_screen.dart';
 import 'package:iarat/screens/account_screen.dart';
 import 'package:iarat/screens/market_screen.dart';
 import 'package:iarat/screens/orders_screen.dart';
@@ -277,6 +282,37 @@ void selectTab(int index) {
                                     borderRadius: BorderRadius.circular(10.r),
                                     onTap: () {
                                       // Handle card click
+                                      if(index==0){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(builder: (_) => const BuyScreen()),
+                                        );
+                                      }
+                                      else if(index==1){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(builder: (_) => const SellScreen()),
+                                        );
+                                      }
+                                      else if(index==2){
+                                        Navigator.of(context).pushAndRemoveUntil(
+                                          MaterialPageRoute<void>(builder: (_) => const MarketScreen()),
+                                          (_) => false,
+                                        );
+                                      }
+                                      else if(index==3){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(builder: (_) => const MyAccountScreen()),
+                                        );
+                                      }
+                                      else if(index==4){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(builder: (_) => const DeliveryScreen()),
+                                        );
+                                      }
+                                      else {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(builder: (_) => const MyStockScreen()),
+                                        );
+                                      }
                                     },
                                     child: Column(
                                       mainAxisAlignment: MainAxisAlignment.center,

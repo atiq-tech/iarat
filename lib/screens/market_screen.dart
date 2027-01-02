@@ -118,7 +118,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   style: TextStyle(
                     color: _green,
                     fontSize: 27.sp,
-                    height: 1.15,
+                    height: 1.15.h,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -1.5.w,
                   ),
@@ -168,24 +168,24 @@ class _MarketScreenState extends State<MarketScreen> {
             textAlignVertical: TextAlignVertical.center,
             decoration: InputDecoration(
               hintText: 'Search commodity',
-              hintStyle: const TextStyle(color: _muted, fontSize: 14),
-              prefixIcon: const Icon(Icons.search_rounded, size: 20, color: _muted),
+              hintStyle: TextStyle(color: _muted, fontSize: 14.sp),
+              prefixIcon: Icon(Icons.search_rounded, size: 20.r, color: _muted),
               filled: true,
               fillColor: const Color(0xFFE9EBEF),
               contentPadding: EdgeInsets.zero,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _green, width: 1)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: _green, width: 1.w)),
             ),
           ),
         ),
       );
 
   Widget _buildCategoryTabs(List<_MarketCategory> categories) => Container(
-        height: 42,
-        margin: const EdgeInsets.fromLTRB(16, 11, 16, 0),
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: const Color(0xFFE9EBEF), borderRadius: BorderRadius.circular(12)),
+        height: 42.h,
+        margin: EdgeInsets.fromLTRB(16.w, 11.h, 16.w, 0.h),
+        padding: EdgeInsets.all(3.r),
+        decoration: BoxDecoration(color: const Color(0xFFE9EBEF), borderRadius: BorderRadius.circular(12.r)),
         child: Row(
           children: List.generate(categories.length, (index) {
             final category = categories[index];
@@ -198,23 +198,18 @@ class _MarketScreenState extends State<MarketScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: selected ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: selected ? const [BoxShadow(color: Color(0x18000000), blurRadius: 3, offset: Offset(0, 1))] : null,
+                    borderRadius: BorderRadius.circular(9.r),
+                    boxShadow: selected ? [BoxShadow(color: Color(0x18000000), blurRadius: 3.r, offset: Offset(0, 1))] : null,
                   ),
-                  child: Text(category.name, style: TextStyle(color: _ink, fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                  child: Text(category.name, style: TextStyle(color: _ink, fontSize: 12.sp, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
                 ),
               ),
             );
           }),
         ),
       );
-
   void _openCommodity(_Commodity item) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CommodityDetailScreen(commodity: item),
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CommodityDetailScreen(commodity: item)));
   }
 }
 
@@ -227,8 +222,7 @@ class _Commodity {
   String get currency => product.currency?.toString() ?? '';
   String get quality => [product.brandName, product.unitName]
       .where((value) => value != null && value.toString().trim().isNotEmpty)
-      .map((value) => value.toString())
-      .join(' · ');
+      .map((value) => value.toString()).join(' · ');
   String get image => product.imageUrl?.toString() ?? '';
   String get categoryId => product.productCategoryId?.toString() ?? '';
   String get category => product.productCategoryName?.toString() ?? '';
@@ -255,12 +249,9 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
   static const _muted = Color(0xFF78827D);
   int _quantity = 10;
 
-  int get _availableBags =>
-      int.tryParse(widget.commodity.bags.replaceAll(',', '')) ?? 0;
-
+  int get _availableBags => int.tryParse(widget.commodity.bags.replaceAll(',', '')) ?? 0;
   String get _moisture {
-    final match = RegExp(r'Moisture\s+([\d.]+%)', caseSensitive: false)
-        .firstMatch(widget.commodity.quality);
+    final match = RegExp(r'Moisture\s+([\d.]+%)', caseSensitive: false).firstMatch(widget.commodity.quality);
     return match?.group(1) ?? 'Checked';
   }
 
@@ -287,73 +278,71 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
               ),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.w),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.name, style: const TextStyle(color: _ink, fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                      const SizedBox(height: 4),
+                      Text(item.name, style: TextStyle(color: _ink, fontSize: 28.sp, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+                      SizedBox(height: 4.h),
                       Text(
-                        [item.category, item.quality, 'iARAT verified']
-                            .where((value) => value.isNotEmpty)
-                            .join(' · '),
-                        style: const TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w600),
+                        [item.category, item.quality, 'iARAT verified'].where((value) => value.isNotEmpty).join(' · '),
+                        style: TextStyle(color: _muted, fontSize: 14.sp, fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       Row(children: [
                         Expanded(child: _DetailFact(icon: Icons.water_drop_outlined, label: 'Moisture', value: _moisture)),
-                        const SizedBox(width: 10),
-                        const Expanded(child: _DetailFact(icon: Icons.verified_user_outlined, label: 'Quality', value: 'Checked')),
+                        SizedBox(width: 10.w),
+                        Expanded(child: _DetailFact(icon: Icons.verified_user_outlined, label: 'Quality', value: 'Checked')),
                       ]),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                       Row(children: [
-                        const Expanded(child: _DetailFact(icon: Icons.warehouse_outlined, label: 'Warehouse', value: 'iARAT')),
-                        const SizedBox(width: 10),
+                        Expanded(child: _DetailFact(icon: Icons.warehouse_outlined, label: 'Warehouse', value: 'iARAT')),
+                        SizedBox(width: 10.w),
                         Expanded(child: _DetailFact(icon: Icons.inventory_2_outlined, label: 'Available', value: '${item.bags} bags')),
                       ]),
-                      const SizedBox(height: 18),
+                      SizedBox(height: 18.h),
                       Row(children: [
-                        const Expanded(child: Text('Quantity', style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w700))),
-                        Text('${_quantity * 50} kg bags', style: const TextStyle(color: _muted, fontSize: 13, fontWeight: FontWeight.w500)),
+                        Expanded(child: Text('Quantity', style: TextStyle(color: _ink, fontSize: 16.sp, fontWeight: FontWeight.w700))),
+                        Text('${_quantity * 50} kg bags', style: TextStyle(color: _muted, fontSize: 13.sp, fontWeight: FontWeight.w500)),
                       ]),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       Container(
-                        height: 54,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(color: const Color(0xFFF0F2F5), borderRadius: BorderRadius.circular(15)),
+                        height: 54.h,
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                        decoration: BoxDecoration(color: const Color(0xFFF0F2F5), borderRadius: BorderRadius.circular(15.r)),
                         child: Row(children: [
                           _QuantityButton(icon: Icons.remove, onTap: () => setState(() => _quantity = (_quantity - 1).clamp(1, _availableBags).toInt())),
-                          Expanded(child: Center(child: Text('$_quantity', style: const TextStyle(color: _ink, fontSize: 27, fontWeight: FontWeight.w800)))),
-                          const Text('bags', style: TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w600)),
-                          const SizedBox(width: 8),
+                          Expanded(child: Center(child: Text('$_quantity', style: TextStyle(color: _ink, fontSize: 27.sp, fontWeight: FontWeight.w800)))),
+                          Text('bags', style: TextStyle(color: _muted, fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                          SizedBox(width: 8.w),
                           _QuantityButton(icon: Icons.add, onTap: () => setState(() => _quantity = (_quantity + 1).clamp(1, _availableBags).toInt())),
                         ]),
                       ),
-                      const SizedBox(height: 9),
+                      SizedBox(height: 9.h),
                       Row(
                         children: [10, 25, 50, 100].map((value) => Expanded(
                           child: Padding(
-                            padding: EdgeInsets.only(right: value == 100 ? 0 : 8),
+                            padding: EdgeInsets.only(right: value == 100 ? 0 : 8.w),
                             child: _PresetButton(value: value, selected: _quantity == value, onTap: () => setState(() => _quantity = value.clamp(1, _availableBags).toInt())),
                           ),
                         )).toList(),
                       ),
-                      const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider(height: 1, color: Color(0xFFE5E9E7))),
+                      Padding(padding: EdgeInsets.symmetric(vertical: 14.h), child: Divider(height: 1.h, color: Color(0xFFE5E9E7))),
                       Row(children: [
-                        const Expanded(child: Text('Total weight', style: TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w500))),
-                        Text('${_quantity * 50} kg', style: const TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)),
+                        Expanded(child: Text('Total weight', style: TextStyle(color: _muted, fontSize: 14.sp, fontWeight: FontWeight.w500))),
+                        Text('${_quantity * 50} kg', style: TextStyle(color: _ink, fontSize: 18.sp, fontWeight: FontWeight.w800)),
                       ]),
-                      const SizedBox(height: 10),
-                      const Row(children: [
-                        Icon(Icons.lock_outline_rounded, size: 14, color: _muted),
-                        SizedBox(width: 5),
-                        Expanded(child: Text('Stored in your name at the iARAT Warehouse', style: TextStyle(color: _muted, fontSize: 12, fontWeight: FontWeight.w500))),
+                      SizedBox(height: 10.h),
+                      Row(children: [
+                        Icon(Icons.lock_outline_rounded, size: 14.r, color: _muted),
+                        SizedBox(width: 5.w),
+                        Expanded(child: Text('Stored in your name at the iARAT Warehouse', style: TextStyle(color: _muted, fontSize: 12.sp, fontWeight: FontWeight.w500))),
                       ]),
                     ],
                   ),
@@ -364,8 +353,8 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
           ),
           Positioned(
             top: MediaQuery.paddingOf(context).top + 10,
-            left: 16,
-            right: 16,
+            left: 16.w,
+            right: 16.w,
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               _RoundAction(icon: Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).pop()),
               _RoundAction(icon: Icons.share_outlined, onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Share link is ready.')))),
@@ -376,15 +365,15 @@ class _CommodityDetailScreenState extends State<CommodityDetailScreen> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 12.h),
           decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Color(0xFFE8ECE9)))),
           child: SizedBox(
-            height: 52,
+            height: 52.h,
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: _green, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              style: FilledButton.styleFrom(backgroundColor: _green, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r))),
               onPressed: () => _confirmPurchase(item),
-              icon: const Icon(Icons.shopping_cart_outlined, size: 19),
-              label: const Text('Buy now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              icon: Icon(Icons.shopping_cart_outlined, size: 19.r),
+              label: Text('Buy now', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700)),
             ),
           ),
         ),
@@ -442,48 +431,48 @@ class _PurchaseConfirmationSheet extends StatelessWidget {
   Widget build(BuildContext context) => FractionallySizedBox(
         heightFactor: 0.66,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 12.h),
+          decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
                 child: Container(
-                  width: 34,
-                  height: 4,
+                  width: 34.w,
+                  height: 4.h,
                   decoration: BoxDecoration(
                     color: const Color(0xFFC6CBC8),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              const Text(
+              SizedBox(height: 18.h),
+              Text(
                 'Confirm purchase',
                 style: TextStyle(
                   color: Color(0xFF17221D),
-                  fontSize: 21,
+                  fontSize: 21.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 4),
-              const Text(
+              SizedBox(height: 4.h),
+              Text(
                 'ক্রয় নিশ্চিত করুন',
                 style: TextStyle(
                   color: Color(0xFF78827D),
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0F2F5),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Column(
                   children: [
@@ -493,8 +482,7 @@ class _PurchaseConfirmationSheet extends StatelessWidget {
                     ),
                     _PurchaseSummaryRow(
                       label: 'Quantity',
-                      value:
-                          '$quantity bags · ${_formatNumber(quantity * 50)} kg',
+                      value:'$quantity bags · ${_formatNumber(quantity * 50)} kg',
                     ),
                     const _PurchaseSummaryRow(
                       label: 'Warehouse',
@@ -515,21 +503,18 @@ class _PurchaseConfirmationSheet extends StatelessWidget {
               const Spacer(),
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 52.h,
                 child: FilledButton.icon(
                   onPressed: onConfirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF11743E),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                   ),
-                  icon: const Icon(Icons.lock_outline_rounded, size: 18),
-                  label: const Text(
-                    'Confirm purchase',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                  ),
+                  icon: Icon(Icons.lock_outline_rounded, size: 18.r),
+                  label: Text('Confirm purchase',style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -538,9 +523,9 @@ class _PurchaseConfirmationSheet extends StatelessWidget {
       );
 
   String _formatNumber(int number) => number.toString().replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => ',',
-      );
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
 }
 
 class _PurchaseSummaryRow extends StatelessWidget {
@@ -556,20 +541,18 @@ class _PurchaseSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 42),
+        constraints: BoxConstraints(minHeight: 42.h),
         decoration: BoxDecoration(
-          border: showDivider
-              ? const Border(bottom: BorderSide(color: Color(0xFFDDE1E5)))
-              : null,
+          border: showDivider ? const Border(bottom: BorderSide(color: Color(0xFFDDE1E5))) : null,
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Color(0xFF78827D),
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -578,9 +561,9 @@ class _PurchaseSummaryRow extends StatelessWidget {
               child: Text(
                 value,
                 textAlign: TextAlign.right,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Color(0xFF17221D),
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -604,61 +587,61 @@ class _PurchaseSuccessSheet extends StatelessWidget {
         heightFactor: 0.63,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 30),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 30.h),
+          decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
           ),
           child: Column(
             children: [
               Container(
-                width: 34,
-                height: 4,
+                width: 34.w,
+                height: 4.h,
                 decoration: BoxDecoration(
                   color: const Color(0xFFC6CBC8),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
               ),
-              const SizedBox(height: 56),
+              SizedBox(height: 56.h),
               Container(
-                width: 82,
-                height: 82,
+                width: 82.w,
+                height: 82.h,
                 decoration: const BoxDecoration(
                   color: Color(0xFF35C66A),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
                   color: Colors.white,
-                  size: 54,
+                  size: 54.r,
                 ),
               ),
-              const SizedBox(height: 22),
-              const Text(
+              SizedBox(height: 22.h),
+              Text(
                 'Purchase confirmed',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF17221D),
-                  fontSize: 22,
+                  fontSize: 22.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6.h),
               Text(
                 '${commodity.name} · $quantity bags · ${_formatPurchaseWeight(quantity * 50)} kg',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Color(0xFF78827D),
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8.h),
+              Text(
                 'ক্রয় সম্পন্ন হয়েছে',
                 style: TextStyle(
                   color: Color(0xFF11743E),
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -669,9 +652,9 @@ class _PurchaseSuccessSheet extends StatelessWidget {
 }
 
 String _formatPurchaseWeight(int weight) => weight.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => ',',
-    );
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => ',',
+);
 
 class _DetailFact extends StatelessWidget {
   const _DetailFact({required this.icon, required this.label, required this.value});
@@ -682,16 +665,16 @@ class _DetailFact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-        decoration: BoxDecoration(color: const Color(0xFFF0F2F5), borderRadius: BorderRadius.circular(14)),
+        height: 54.h,
+        padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 7.h),
+        decoration: BoxDecoration(color: const Color(0xFFF0F2F5), borderRadius: BorderRadius.circular(14.r)),
         child: Row(children: [
-          Icon(icon, color: const Color(0xFF197748), size: 20),
-          const SizedBox(width: 9),
+          Icon(icon, color: const Color(0xFF197748), size: 20.r),
+          SizedBox(width: 9.w),
           Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: const TextStyle(color: _CommodityDetailScreenState._muted, fontSize: 11, height: 1.1)),
-            const SizedBox(height: 2),
-            Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _CommodityDetailScreenState._ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.1)),
+            Text(label, style: TextStyle(color: _CommodityDetailScreenState._muted, fontSize: 11.sp, height: 1.1.h)),
+            SizedBox(height: 2.h),
+            Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: _CommodityDetailScreenState._ink, fontSize: 14.sp, fontWeight: FontWeight.w700, height: 1.1.h)),
           ])),
         ]),
       );
@@ -707,7 +690,7 @@ class _QuantityButton extends StatelessWidget {
   Widget build(BuildContext context) => Material(
         color: Colors.white,
         shape: const CircleBorder(),
-        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 20, color: const Color(0xFF29352E)))),
+        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 38.w, height: 38.h, child: Icon(icon, size: 20.r, color: const Color(0xFF29352E)))),
       );
 }
 
@@ -720,7 +703,7 @@ class _PresetButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 38,
+        height: 38.h,
         child: OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
@@ -745,7 +728,7 @@ class _RoundAction extends StatelessWidget {
   Widget build(BuildContext context) => Material(
         color: Colors.white.withOpacity(0.93),
         shape: const CircleBorder(),
-        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 19, color: const Color(0xFF202923)))),
+        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 40.w, height: 40.h, child: Icon(icon, size: 19.r, color: const Color(0xFF202923)))),
       );
 }
 
@@ -834,11 +817,11 @@ class _EmptyResults extends StatelessWidget {
   const _EmptyResults();
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: 50.h),
-        child: Column(children: [
-          Icon(Icons.search_off_rounded, size: 38.r, color: Color(0xFF9AA49E)),
-          SizedBox(height: 10.h),
-          Text('No commodities found', style: TextStyle(color: Color(0xFF65716A), fontWeight: FontWeight.w600)),
-        ]),
-      );
+    padding: EdgeInsets.only(top: 50.h),
+    child: Column(children: [
+      Icon(Icons.search_off_rounded, size: 38.r, color: Color(0xFF9AA49E)),
+      SizedBox(height: 10.h),
+      Text('No commodities found', style: TextStyle(color: Color(0xFF65716A), fontWeight: FontWeight.w600)),
+    ]),
+  );
 }
